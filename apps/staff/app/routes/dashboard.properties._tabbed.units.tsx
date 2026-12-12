@@ -54,19 +54,30 @@ export default function UnitsListPage() {
   );
   const debouncedLimit = useDebounce(limit ?? 10, 300);
 
+  // Set by the "View All" link on a complex's detail page
+  const [complexId] = useQueryState<string | null>('complex', parseAsString);
+
   const {
     data: response,
     isLoading,
     isError,
     error,
   } = useQuery<Paginated<ListedUnit>>({
-    queryKey: ['units', 'list', debouncedSearch, debouncedPage, debouncedLimit],
+    queryKey: [
+      'units',
+      'list',
+      debouncedSearch,
+      debouncedPage,
+      debouncedLimit,
+      complexId,
+    ],
     queryFn: async () => {
       const result = await coreService.get<Paginated<ListedUnit>>('/units', {
         params: {
           page: debouncedPage,
           limit: debouncedLimit,
           filter: debouncedSearch || undefined,
+          complexId: complexId || undefined,
         },
       });
       if (result.error) {
@@ -76,15 +87,18 @@ export default function UnitsListPage() {
     },
   });
 
-  if (isError) {
-    toast.error(`Failed to fetch units: ${error.message}`);
-  }
+  React.useEffect(() => {
+    if (isError) {
+      toast.error(`Failed to fetch units: ${error.message}`);
+    }
+  }, [isError, error]);
 
   const handlePageChange = (
     _event: React.MouseEvent<HTMLButtonElement> | null,
     newPage: number,
   ) => {
-    setPage(newPage);
+    // MUI pages are 0-based; the URL's page param is 1-based
+    setPage(newPage + 1);
   };
 
   const handleRowsPerPageChange = (
@@ -121,7 +135,7 @@ export default function UnitsListPage() {
         }}
       >
         <TextField
-          value={search}
+          value={search ?? ''}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by label, type, or complex..."
           variant="outlined"
@@ -159,7 +173,7 @@ export default function UnitsListPage() {
             </TableHead>
             <TableBody>
               {isLoading ? (
-                Array.from(new Array(limit)).map((_, index) => (
+                Array.from(new Array(limit ?? 10)).map((_, index) => (
                   <TableRow key={index}>
                     <TableCell colSpan={6}>
                       <Skeleton variant="text" sx={{ fontSize: '1rem' }} />

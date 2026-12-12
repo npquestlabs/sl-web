@@ -88,9 +88,11 @@ export default function ComplexesListPage() {
     },
   });
 
-  if (isError) {
-    toast.error(`Failed to fetch complexes: ${error.message}`);
-  }
+  React.useEffect(() => {
+    if (isError) {
+      toast.error(`Failed to fetch complexes: ${error.message}`);
+    }
+  }, [isError, error]);
 
   // --- Event Handlers: Simplified to use state setters directly ---
   const handlePageChange = (
