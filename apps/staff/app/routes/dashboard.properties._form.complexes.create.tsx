@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 
 import { coreService } from '@repo/api/coreService';
 import { CreateComplexSchema } from '@repo/utils/schemas';
+import type { MessageResponse } from '@repo/types';
 
 type CreateComplexInputs = z.infer<typeof CreateComplexSchema>;
 
@@ -38,8 +39,16 @@ export default function CreateComplexPage() {
   });
 
   const mutation = useMutation({
-    mutationFn: (data: CreateComplexInputs) => {
-      return coreService.post('/complexes', data);
+    mutationFn: async (data: CreateComplexInputs) => {
+      // coreService resolves HTTP errors as `{ error }` instead of throwing
+      const result = await coreService.post<MessageResponse>(
+        '/complexes',
+        data,
+      );
+      if (result.error) {
+        throw new Error(result.error);
+      }
+      return result;
     },
     onSuccess: async () => {
       toast.success('Complex created successfully!');
