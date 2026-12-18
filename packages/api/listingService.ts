@@ -1,7 +1,4 @@
-import axios, {
-  type AxiosInstance,
-  type AxiosRequestConfig,
-} from 'axios';
+import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 
 export type ListingResponse<T> = {
   success: boolean;
@@ -11,11 +8,12 @@ export type ListingResponse<T> = {
     page: number;
     pageSize: number;
     totalItems: number;
-  }
+  };
 };
 
 const LISTING_SERVICE_API_URL =
-  import.meta.env?.VITE_LISTING_SERVICE_API_URL || 'http://localhost:6000/api/v1';
+  import.meta.env?.VITE_LISTING_SERVICE_API_URL ||
+  'http://localhost:6000/api/v1';
 
 class ListingService {
   private api: AxiosInstance;
@@ -53,7 +51,11 @@ class ListingService {
     data?: B,
     config?: AxiosRequestConfig,
   ): Promise<ListingResponse<T>> {
-    const response = await this.api.patch<ListingResponse<T>>(url, data, config);
+    const response = await this.api.patch<ListingResponse<T>>(
+      url,
+      data,
+      config,
+    );
     return response.data;
   }
 

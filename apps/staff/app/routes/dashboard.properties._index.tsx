@@ -1,11 +1,9 @@
-import { Navigate } from 'react-router';
+import { redirect } from 'react-router';
 
-/**
- * This is the index route for the /properties section.
- * It immediately redirects to the 'complexes' tab, which serves as the
- * default view for the properties page. The `replace` prop ensures that
- * this redirect page doesn't get added to the browser's history stack.
- */
+/** "Properties" opens on the list of properties */
+export const clientLoader = () => redirect('/dashboard/properties/complexes');
+
+// Never shown: a route needs a component for its loader to run in the browser
 export default function PropertiesIndex() {
-  return <Navigate to="/dashboard/properties/complexes" replace />;
+  return null;
 }

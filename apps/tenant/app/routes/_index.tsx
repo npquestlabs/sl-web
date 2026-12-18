@@ -18,7 +18,6 @@ import {
   Divider,
   Link,
   IconButton,
-  alpha,
 } from '@mui/material';
 
 import { motion } from 'framer-motion';
@@ -35,11 +34,11 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 
 export function meta() {
   return [
-    { title: 'PropertyPro - Your Rental, Simplified' },
+    { title: 'Smart Landlord - Your Rental, Simplified' },
     {
       name: 'description',
       content:
-        'Easily pay rent, manage your lease, and submit maintenance requests. PropertyPro makes renting simple, secure, and transparent.',
+        'Easily pay rent, manage your lease, and submit maintenance requests. Smart Landlord makes renting simple, secure, and transparent.',
     },
   ];
 }
@@ -110,13 +109,13 @@ export default function Welcome() {
         sx={{
           backgroundColor: (theme) =>
             scrolled
-              ? alpha(theme.palette.background.paper, 0.8)
+              ? `rgba(${theme.vars.palette.background.paperChannel} / 0.8)`
               : 'transparent',
           backdropFilter: 'blur(10px)',
           transition: (theme) =>
             theme.transitions.create(['background-color', 'box-shadow']),
           borderBottom: (theme) =>
-            scrolled ? `1px solid ${theme.palette.divider}` : 'none',
+            scrolled ? `1px solid ${theme.vars.palette.divider}` : 'none',
           color: 'text.primary',
         }}
       >
@@ -134,9 +133,9 @@ export default function Welcome() {
                 color: 'primary.main',
               }}
             >
-              <HouseIcon className="size-6" />
+              <HouseIcon />
               <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                PropertyPro
+                Smart Landlord
               </Typography>
             </Box>
           </motion.div>
@@ -373,9 +372,9 @@ export default function Welcome() {
                   mb: 2,
                 }}
               >
-                <HouseIcon className="size-6" />
+                <HouseIcon />
                 <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                  PropertyPro
+                  Smart Landlord
                 </Typography>
               </Box>
               <Typography variant="body2" color="text.secondary">
@@ -460,7 +459,7 @@ export default function Welcome() {
             }}
           >
             <Typography variant="body2" color="text.secondary">
-              © {new Date().getFullYear()} PropertyPro. All rights reserved.
+              © {new Date().getFullYear()} Smart Landlord. All rights reserved.
             </Typography>
             <Box sx={{ mt: { xs: 2, sm: 0 } }}>
               <IconButton href="#" aria-label="Twitter">

@@ -1,46 +1,34 @@
-# Turborepo + Ract Router v7
+# Smart Landlord web
 
-This project is a boilerplate/template for turborepo with React Router v7 and
-other common packages.
+Three apps, one shared codebase (Turborepo, React Router 7, Material UI).
 
-## What's inside?
+| App | For | Local address |
+| --- | --- | --- |
+| `apps/staff` | Landlords and managers | http://localhost:3000 |
+| `apps/tenant` | Tenants | http://localhost:3001 |
+| `apps/vendor` | Vendors | http://localhost:3002 |
 
-This Turborepo includes the following packages/apps:
+Shared code is in `packages`: `api` (backend calls, sign-in session, generated
+types), `types`, `ui`, `hooks` and `utils` (theme, form schemas).
 
-### Apps and Packages
+## Setup
 
-- `web`: a [React Router v7](https://reactrouter.com/) app
-- `@repo/ui`: React component library used by `web` and powered by [shadcn/ui](https://ui.shadcn.com/)
-- `@repo/auth`: authentication package powered by [Better Auth](http://better-auth.com/)
-- `@repo/database`: Database package powered by [Drizzle ORM](https://orm.drizzle.team/)
-- `@repo/eslint-config`: `eslint` configurations
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+1. `npm install` (again if you move the folder: workspace links hold full paths)
+2. Copy `.env.example` to `.env` in each app you run
+3. Start the backend (`sl-core`), with each app address in its `ALLOWED_ORIGINS`
+4. `npm run dev`
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+No data yet? Run `npm run demo` in sl-core instead of its usual server. It makes a
+local demo database and prints a landlord, a tenant and a vendor to log in as.
 
-### Build
+## Commands
 
-To build all apps and packages, run the following command:
+- `npm run build`, `npm run check-types`, `npm run test`
+- `npm run gen:api`: rewrite `packages/api/schema.d.ts` from the running
+  backend. Do this whenever the API changes, then run `check-types`.
 
-```
-npm run build
-```
+## Good to know
 
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-npm dev
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turbo.build/repo/docs/core-concepts/monorepos/running-tasks)
-- [Caching](https://turbo.build/repo/docs/core-concepts/caching)
-- [Remote Caching](https://turbo.build/repo/docs/core-concepts/remote-caching)
-- [Filtering](https://turbo.build/repo/docs/core-concepts/monorepos/filtering)
-- [Configuration Options](https://turbo.build/repo/docs/reference/configuration)
-- [CLI Usage](https://turbo.build/repo/docs/reference/command-line-reference)
+- Call the backend only through `coreService`. It adds the token, renews it, and
+  keeps tabs in step. Failed requests resolve with an `error` message; being
+  offline throws.

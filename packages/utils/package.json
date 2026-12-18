@@ -9,5 +9,11 @@
   "dependencies": {
     "@mui/material": "*",
     "zod": "^4.0.14"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.7"
   }
 }
