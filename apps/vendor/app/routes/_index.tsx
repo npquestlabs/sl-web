@@ -18,7 +18,6 @@ import {
   Divider,
   Link,
   IconButton,
-  alpha,
 } from '@mui/material';
 
 import { motion } from 'framer-motion';
@@ -35,11 +34,11 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 
 export function meta() {
   return [
-    { title: 'PropertyPro - Jobs for Vendors' },
+    { title: 'Smart Landlord - Jobs for Vendors' },
     {
       name: 'description',
       content:
-        'Connect with property managers, receive job requests, manage your schedule, and get paid faster. Join the PropertyPro vendor network.',
+        'Connect with property managers, receive job requests, manage your schedule, and get paid faster. Join the Smart Landlord vendor network.',
     },
   ];
 }
@@ -65,7 +64,7 @@ export default function Welcome() {
       name: 'David Lee',
       specialty: 'Plumbing Services',
       rating: 5,
-      text: 'PropertyPro provides a steady stream of jobs. The communication with staffs is direct and simple, which saves me a ton of time.',
+      text: 'Smart Landlord provides a steady stream of jobs. The communication with staffs is direct and simple, which saves me a ton of time.',
       avatar:
         'https://lh3.googleusercontent.com/a-/ALV-UjX_9gY-gBIVzFwOqQ-C-Q-Q',
     },
@@ -111,13 +110,13 @@ export default function Welcome() {
         sx={{
           backgroundColor: (theme) =>
             scrolled
-              ? alpha(theme.palette.background.paper, 0.8)
+              ? `rgba(${theme.vars.palette.background.paperChannel} / 0.8)`
               : 'transparent',
           backdropFilter: 'blur(10px)',
           transition: (theme) =>
             theme.transitions.create(['background-color', 'box-shadow']),
           borderBottom: (theme) =>
-            scrolled ? `1px solid ${theme.palette.divider}` : 'none',
+            scrolled ? `1px solid ${theme.vars.palette.divider}` : 'none',
           color: 'text.primary',
         }}
       >
@@ -135,9 +134,9 @@ export default function Welcome() {
                 color: 'primary.main',
               }}
             >
-              <HouseIcon className="size-6" />
+              <HouseIcon />
               <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                PropertyPro
+                Smart Landlord
               </Typography>
             </Box>
           </motion.div>
@@ -214,7 +213,7 @@ export default function Welcome() {
             <Button
               variant="contained"
               size="large"
-              onClick={() => navigate('/register')}
+              onClick={() => navigate('/signup')}
               sx={{
                 px: 5,
                 py: 1.5,
@@ -380,9 +379,9 @@ export default function Welcome() {
                   mb: 2,
                 }}
               >
-                <HouseIcon className="size-6" />
+                <HouseIcon />
                 <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                  PropertyPro
+                  Smart Landlord
                 </Typography>
               </Box>
               <Typography variant="body2" color="text.secondary">
@@ -467,7 +466,7 @@ export default function Welcome() {
             }}
           >
             <Typography variant="body2" color="text.secondary">
-              © {new Date().getFullYear()} PropertyPro. All rights reserved.
+              © {new Date().getFullYear()} Smart Landlord. All rights reserved.
             </Typography>
             <Box sx={{ mt: { xs: 2, sm: 0 } }}>
               <IconButton href="#" aria-label="Twitter">

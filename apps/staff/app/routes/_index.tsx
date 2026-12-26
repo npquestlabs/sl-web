@@ -22,7 +22,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  useTheme,
 } from '@mui/material';
 
 import { motion } from 'framer-motion';
@@ -47,7 +46,7 @@ import { coreService } from '@repo/api/coreService';
 
 export function meta() {
   return [
-    { title: 'PropertyPro - The Complete Property Management Ecosystem' },
+    { title: 'Smart Landlord - The Complete Property Management Ecosystem' },
     {
       name: 'description',
       content:
@@ -60,8 +59,6 @@ export default function Welcome() {
   const navigate = useNavigate();
   const { user, refetch, isLoading } = useAuthStore();
   const [scrolled, setScrolled] = React.useState(false);
-
-  const theme = useTheme();
 
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -105,7 +102,7 @@ export default function Welcome() {
       name: 'David Rodriguez',
       role: 'Landlord & Investor',
       rating: 5,
-      text: "I went from spreadsheets to PropertyPro and haven't looked back. Seeing all my maintenance requests and payments in one dashboard is incredible.",
+      text: "I went from spreadsheets to Smart Landlord and haven't looked back. Seeing all my maintenance requests and payments in one dashboard is incredible.",
       avatar: 'https://i.pravatar.cc/150?u=david',
     },
   ];
@@ -190,13 +187,13 @@ export default function Welcome() {
         sx={{
           backgroundColor: (theme) =>
             scrolled
-              ? alpha(theme.palette.background.paper, 0.85)
+              ? `rgba(${theme.vars.palette.background.paperChannel} / 0.85)`
               : 'transparent',
           backdropFilter: 'blur(8px)',
           transition: (theme) =>
             theme.transitions.create(['background-color', 'box-shadow']),
           borderBottom: (theme) =>
-            `1px solid ${scrolled ? theme.palette.divider : 'transparent'}`,
+            `1px solid ${scrolled ? theme.vars.palette.divider : 'transparent'}`,
           color: 'text.primary',
         }}
       >
@@ -208,7 +205,7 @@ export default function Welcome() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
           >
-            <NavLink to=".">
+            <NavLink to="." style={{ textDecoration: 'none' }}>
               <Box
                 sx={{
                   display: 'flex',
@@ -218,12 +215,12 @@ export default function Welcome() {
                 }}
               >
                 <AppLogo
-                  color1={theme.palette.secondary.main}
-                  color2={theme.palette.primary.main}
+                  color1="var(--mui-palette-secondary-main)"
+                  color2="var(--mui-palette-primary-main)"
                   size={48}
                 />
                 <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                  PropertyPro
+                  Smart Landlord
                 </Typography>
               </Box>
             </NavLink>
@@ -304,9 +301,9 @@ export default function Welcome() {
               color="text.secondary"
               sx={{ maxWidth: '700px', mx: 'auto', mb: 4 }}
             >
-              From multi-unit complexes to single rentals, PropertyPro provides
-              the tools to automate payments, manage teams, and streamline
-              communication.
+              From multi-unit complexes to single rentals, Smart Landlord
+              provides the tools to automate payments, manage teams, and
+              streamline communication.
             </Typography>
             <Stack direction="row" spacing={2} justifyContent="center">
               <Button
@@ -333,7 +330,8 @@ export default function Welcome() {
           id="how-it-works"
           sx={{
             py: 8,
-            backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.05),
+            backgroundColor: (theme) =>
+              `rgba(${theme.vars.palette.primary.mainChannel} / 0.05)`,
           }}
         >
           <Container maxWidth="lg">
@@ -378,7 +376,7 @@ export default function Welcome() {
                     <Avatar
                       sx={{
                         bgcolor: 'primary.main',
-                        color: 'white',
+                        color: 'primary.contrastText',
                         width: 48,
                         height: 48,
                         margin: '0 auto 16px auto',
@@ -458,8 +456,8 @@ export default function Welcome() {
               color="text.secondary"
               sx={{ textAlign: 'center', maxWidth: '600px', mx: 'auto', mb: 8 }}
             >
-              PropertyPro is designed to meet the unique challenges of different
-              property management roles.
+              Smart Landlord is designed to meet the unique challenges of
+              different property management roles.
             </Typography>
             <Grid container spacing={4} justifyContent="center">
               {personas.map((item) => (
@@ -586,7 +584,7 @@ export default function Welcome() {
         {/* === FINAL CTA === */}
         <Box
           sx={{
-            backgroundColor: (theme) => theme.palette.primary.dark,
+            backgroundColor: (theme) => theme.vars.palette.primary.dark,
             color: 'primary.contrastText',
           }}
         >
@@ -608,7 +606,7 @@ export default function Welcome() {
                 mx: 'auto',
                 mb: 4,
                 color: (theme) =>
-                  alpha(theme.palette.primary.contrastText, 0.8),
+                  `rgba(${theme.vars.palette.primary.contrastTextChannel} / 0.8)`,
               }}
             >
               Sign up today and experience a new era of property management.
@@ -624,7 +622,8 @@ export default function Welcome() {
                 borderRadius: '999px',
                 fontWeight: 'bold',
                 bgcolor: 'white',
-                color: 'primary.main',
+                // White in dark mode too, so always the teal that reads on white
+                color: (theme) => theme.palette.primary.main,
                 '&:hover': {
                   bgcolor: (theme) => alpha(theme.palette.common.white, 0.9),
                 },
@@ -644,7 +643,7 @@ export default function Welcome() {
         <Container maxWidth="lg">
           <Grid container spacing={4} justifyContent="space-between">
             <Grid size={{ xs: 12, md: 4 }}>
-              <NavLink to=".">
+              <NavLink to="." style={{ textDecoration: 'none' }}>
                 <Box
                   sx={{
                     display: 'flex',
@@ -655,12 +654,12 @@ export default function Welcome() {
                   }}
                 >
                   <AppLogo
-                    color1={theme.palette.secondary.main}
-                    color2={theme.palette.primary.main}
+                    color1="var(--mui-palette-secondary-main)"
+                    color2="var(--mui-palette-primary-main)"
                     size={48}
                   />
                   <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                    PropertyPro
+                    Smart Landlord
                   </Typography>
                 </Box>
               </NavLink>
@@ -764,7 +763,7 @@ export default function Welcome() {
             }}
           >
             <Typography variant="body2" color="text.secondary">
-              © {new Date().getFullYear()} PropertyPro. All rights reserved.
+              © {new Date().getFullYear()} Smart Landlord. All rights reserved.
             </Typography>
             <Box sx={{ mt: { xs: 2, sm: 0 } }}>
               <IconButton href="#" aria-label="Twitter">

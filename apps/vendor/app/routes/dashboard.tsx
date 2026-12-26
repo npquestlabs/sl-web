@@ -1,69 +1,36 @@
-import { Box, CircularProgress, useTheme } from '@mui/material';
-import { coreService } from '@repo/api/coreService';
-import { useEffect } from 'react';
-import { Outlet, redirect, useNavigate } from 'react-router';
-import { toast } from 'sonner';
-import { Header } from '~/components/header';
+import BuildIcon from '@mui/icons-material/BuildOutlined';
+import CheckCircleIcon from '@mui/icons-material/CheckCircleOutline';
+import PersonIcon from '@mui/icons-material/PersonOutlined';
+import { useLoaderData } from 'react-router';
+import {
+  DashboardLayout,
+  PageLoading,
+  requireUser,
+} from '@repo/ui/components/dashboard-layout';
 import { useAuthStore } from '~/store/auth';
+import type { Route } from './+types/dashboard';
 
-export async function clientLoader() {
-  const { user, refetch } = useAuthStore.getState();
-  if (user) return user;
-  const refetchedUser = await refetch();
+const nav = [
+  {
+    label: 'Jobs',
+    to: '/dashboard',
+    also: ['/dashboard/jobs'],
+    icon: <BuildIcon />,
+  },
+  {
+    label: 'Finished',
+    to: '/dashboard/finished',
+    icon: <CheckCircleIcon />,
+  },
+  { label: 'My details', to: '/dashboard/details', icon: <PersonIcon /> },
+];
 
-  if (!refetchedUser) {
-    toast.error('Kindly login first');
+export const clientLoader = ({ request }: Route.ClientLoaderArgs) =>
+  requireUser(useAuthStore, request);
 
-    return redirect('/login');
-  }
+export const HydrateFallback = PageLoading;
 
-  return refetchedUser;
-}
-
-export function HydrateFallback() {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-      }}
-    >
-      <CircularProgress />
-    </Box>
-  );
-}
-
-export default function DashboardLayout() {
-  const navigate = useNavigate();
-  const theme = useTheme();
-  //const user = useLoaderData<typeof clientLoader>();
-
-  useEffect(() => {
-    coreService.intercept401Response(() => {
-      toast.error('Session expired. Please log in again.');
-      navigate('/login');
-    });
-    return () => {
-      coreService.clear401Interceptor();
-    };
-  }, [navigate]);
-
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-      <Header />
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          overflowY: 'auto',
-          backgroundColor: theme.palette.background.default,
-          p: { xs: 2, sm: 3 },
-        }}
-      >
-        <Outlet />
-      </Box>
-    </Box>
-  );
+export default function Layout() {
+  const user = useLoaderData<typeof clientLoader>();
+  return <DashboardLayout store={useAuthStore} user={user} nav={nav} />;
 }

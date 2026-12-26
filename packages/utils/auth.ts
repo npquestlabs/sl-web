@@ -6,6 +6,8 @@ export class AuthState<T extends GenericUser> {
   setUser: (user: T) => void;
   isLoading: boolean = false;
   setIsLoading: (loading: boolean) => void;
+  /** Forget the user here; the session is already gone */
+  clearUser: () => void;
   logout: () => void;
   refetch: (options?: {
     handleError?: (error: Error) => void;
@@ -51,12 +53,10 @@ export class AuthState<T extends GenericUser> {
     };
 
     this.logout = () => {
-      coreService.clearTokens();
+      void coreService.logout();
       setUser(null);
     };
-  }
 
-  get isAuthenticated(): boolean {
-    return this.user !== null;
+    this.clearUser = () => setUser(null);
   }
 }

@@ -21,18 +21,18 @@ interface SunIconProps {
  * A self-contained React component that renders a sun logo SVG.
  * Its gradient is controlled explicitly via `color1` and `color2` props.
  */
-const SunIcon: React.FC<SunIconProps> = ({
-  color1,
-  color2,
-  size = 48,
-}) => {
+const SunIcon: React.FC<SunIconProps> = ({ color1, color2, size = 48 }) => {
   // Use React's useId() hook to generate a unique ID for the gradient.
   // This is crucial to prevent ID conflicts if multiple icons are on the same page.
   const gradientId = React.useId();
 
   // Helper arrays to make the JSX cleaner and avoid repetition.
-  const longRayRotations = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
-  const shortRayRotations = [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345];
+  const longRayRotations = [
+    0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330,
+  ];
+  const shortRayRotations = [
+    15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345,
+  ];
 
   return (
     <svg

@@ -1,69 +1,45 @@
-import { Box, CircularProgress, useTheme } from '@mui/material';
-import { coreService } from '@repo/api/coreService';
-import { useEffect } from 'react';
-import { Outlet, redirect, useLoaderData, useNavigate } from 'react-router';
-import { toast } from 'sonner';
-import { Header } from '~/components/header';
+import HomeIcon from '@mui/icons-material/HomeOutlined';
+import ApartmentIcon from '@mui/icons-material/ApartmentOutlined';
+import PeopleIcon from '@mui/icons-material/PeopleOutlined';
+import PaymentsIcon from '@mui/icons-material/PaymentsOutlined';
+import BuildIcon from '@mui/icons-material/BuildOutlined';
+import { useLoaderData } from 'react-router';
+import {
+  DashboardLayout,
+  PageLoading,
+  requireUser,
+} from '@repo/ui/components/dashboard-layout';
 import { useAuthStore } from '~/store/auth';
+import type { Route } from './+types/dashboard';
 
-export async function clientLoader() {
-  const { user, refetch } = useAuthStore.getState();
-  if (user) return user;
-  const refetchedUser = await refetch();
+const nav = [
+  { label: 'Home', to: '/dashboard', icon: <HomeIcon /> },
+  {
+    label: 'Properties',
+    to: '/dashboard/properties',
+    icon: <ApartmentIcon />,
+  },
+  {
+    label: 'Tenants',
+    to: '/dashboard/tenants',
+    also: ['/dashboard/leases'],
+    icon: <PeopleIcon />,
+  },
+  { label: 'Payments', to: '/dashboard/payments', icon: <PaymentsIcon /> },
+  {
+    label: 'Repairs',
+    to: '/dashboard/maintenance',
+    also: ['/dashboard/vendors'],
+    icon: <BuildIcon />,
+  },
+];
 
-  if (!refetchedUser) {
-    toast.error('Kindly login first');
+export const clientLoader = ({ request }: Route.ClientLoaderArgs) =>
+  requireUser(useAuthStore, request);
 
-    return redirect('/login');
-  }
+export const HydrateFallback = PageLoading;
 
-  return refetchedUser;
-}
-
-export function HydrateFallback() {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-      }}
-    >
-      <CircularProgress />
-    </Box>
-  );
-}
-
-export default function DashboardLayout() {
-  const navigate = useNavigate();
-  const theme = useTheme();
+export default function Layout() {
   const user = useLoaderData<typeof clientLoader>();
-
-  useEffect(() => {
-    coreService.intercept401Response(() => {
-      toast.error('Session expired. Please log in again.');
-      navigate('/login');
-    });
-    return () => {
-      coreService.clear401Interceptor();
-    };
-  }, [navigate]);
-
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-      <Header user={user} />
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          overflowY: 'auto',
-          backgroundColor: theme.palette.background.default,
-          p: { xs: 2, sm: 3 },
-        }}
-      >
-        <Outlet />
-      </Box>
-    </Box>
-  );
+  return <DashboardLayout store={useAuthStore} user={user} nav={nav} />;
 }

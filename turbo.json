@@ -3,16 +3,20 @@
   "ui": "tui",
   "globalEnv": [
     "DEV",
-    "VITE_API_BASE_URL",
-    "VITE_SOCKET_BASE_URL",
+    "VITE_CORE_SERVICE_API_URL",
     "VITE_ACCESS_TOKEN_KEY",
     "VITE_REFRESH_TOKEN_KEY",
-    "VITE_CONSOLE_NAME"
+    "VITE_GOOGLE_CLIENT_ID"
   ],
-  "globalDependencies": ["**/.env.*local"],
+  "globalDependencies": [
+    "**/.env.*local"
+  ],
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ],
       "outputs": [
         "build/**",
         ".vercel/**",
@@ -26,10 +30,15 @@
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": [
+        "^lint"
+      ]
     },
     "check-types": {
-      "dependsOn": ["^check-types"]
-    }
+      "dependsOn": [
+        "^check-types"
+      ]
+    },
+    "test": {}
   }
 }

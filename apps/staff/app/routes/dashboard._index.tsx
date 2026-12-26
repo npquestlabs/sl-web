@@ -1,158 +1,186 @@
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Box,
+  Button,
   Card,
-  CardContent,
+  CardActionArea,
   Grid,
+  Paper,
   Skeleton,
+  Stack,
   Typography,
 } from '@mui/material';
-
-import ApartmentIcon from '@mui/icons-material/Apartment';
-import HouseIcon from '@mui/icons-material/House';
-import DescriptionIcon from '@mui/icons-material/Description';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import BuildIcon from '@mui/icons-material/Build';
-
-import { type StaffSummary } from '@repo/types';
+import ApartmentIcon from '@mui/icons-material/ApartmentOutlined';
+import BuildIcon from '@mui/icons-material/BuildOutlined';
+import CheckCircleIcon from '@mui/icons-material/CheckCircleOutline';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import EventBusyIcon from '@mui/icons-material/EventBusyOutlined';
+import PaymentsIcon from '@mui/icons-material/PaymentsOutlined';
+import PhoneIcon from '@mui/icons-material/PhoneAndroidOutlined';
+import { Link } from 'react-router';
 import { coreService } from '@repo/api/coreService';
-import { getCurrentUser } from '~/store/auth';
-import { toast } from 'sonner';
-import { useEffect } from 'react';
+import type { StaffSummary } from '@repo/types';
+import { PageHeader } from '@repo/ui/components/page-header';
+import { Section } from '@repo/ui/components/section';
+import { EmptyState, ErrorState } from '@repo/ui/components/states';
+import { formatMoney, plural } from '@repo/utils/format';
+import { usePayout } from '~/components/use-payout';
+import { useAuthStore } from '~/store/auth';
 
-const iconMap = {
-  complexes: ApartmentIcon,
-  units: HouseIcon,
-  tenants: DescriptionIcon,
-  payments: AttachMoneyIcon,
-  maintenanceRequests: BuildIcon,
-};
+type Task = { icon: ReactNode; title: string; detail: string; to: string };
 
-export default function DashboardPage() {
-  const user = getCurrentUser();
-  const {
-    data: stats,
-    isLoading,
-    isError,
-    error,
-  } = useQuery<StaffSummary>({
-    queryKey: ['dashboardStats'],
+/** What needs the landlord today, most urgent first */
+function tasks(s: StaffSummary, noPayout: boolean): Task[] {
+  const list: (Task | false)[] = [
+    s.leasesInArrears > 0 && {
+      icon: <PaymentsIcon color="error" />,
+      title: `${formatMoney(s.totalArrears)} rent is late`,
+      detail: `On ${plural(s.leasesInArrears, 'lease')}`,
+      to: '/dashboard/payments',
+    },
+    s.pendingMaintenanceRequests > 0 && {
+      icon: <BuildIcon color="warning" />,
+      title: `${plural(s.pendingMaintenanceRequests, 'repair')} waiting`,
+      detail: 'Reported but not started',
+      to: '/dashboard/maintenance',
+    },
+    s.unitsWithExpiredLeases > 0 && {
+      icon: <EventBusyIcon color="warning" />,
+      title: `${plural(s.unitsWithExpiredLeases, 'unit')} with a lease that ended`,
+      detail: 'Renew the lease or find a new tenant',
+      to: '/dashboard/leases?show=EXPIRED',
+    },
+    noPayout &&
+      s.activeTenants > 0 && {
+        icon: <PhoneIcon color="primary" />,
+        title: 'Let your tenants pay online',
+        detail: 'Say where the rent should go: mobile money or a bank',
+        to: '/dashboard/payments/online',
+      },
+  ];
+  return list.filter((t) => t !== false);
+}
+
+export default function HomePage() {
+  // Gone for a moment while logging out
+  const name = useAuthStore((s) => s.user?.firstName ?? '');
+  const { data: payout } = usePayout();
+  const { data, error, refetch } = useQuery({
+    queryKey: ['summary'],
     queryFn: async () => {
       const result = await coreService.get<StaffSummary>('/staff/summary');
-      if (result.error) {
-        throw new Error(result.error);
-      }
+      if (result.error) throw new Error(result.error);
       return result;
     },
   });
 
-  useEffect(() => {
-    if (isError) {
-      toast.error(error.message);
-    }
-  }, [isError, error]);
+  if (error && !data) {
+    return (
+      <Paper variant="outlined">
+        <ErrorState
+          title="We couldn't load your home page"
+          message={error.message}
+          onRetry={() => void refetch()}
+        />
+      </Paper>
+    );
+  }
 
-  const statsData = stats
-    ? [
-        {
-          title: 'Total Complexes',
-          value: stats.totalComplexes,
-          icon: iconMap.complexes,
-        },
-        { title: 'Total Units', value: stats.totalUnits, icon: iconMap.units },
-        {
-          title: 'Active Leases',
-          value: stats.activeTenants,
-          icon: iconMap.tenants,
-        },
-        {
-          title: 'Upcoming Payments',
-          value: stats.unitsWithExpiredLeases,
-          icon: iconMap.payments,
-        },
-        {
-          title: 'Pending Maintenance',
-          value: stats.pendingMaintenanceRequests,
-          icon: iconMap.maintenanceRequests,
-        },
-      ]
-    : null;
+  if (data?.totalComplexes === 0) {
+    return (
+      <>
+        <PageHeader title={`Welcome, ${name}`} />
+        <Paper variant="outlined">
+          <EmptyState
+            icon={<ApartmentIcon />}
+            title="Start by adding a property"
+            action={
+              <Button
+                component={Link}
+                to="/dashboard/properties/complexes/create"
+                variant="contained"
+                size="large"
+              >
+                Add your first property
+              </Button>
+            }
+          >
+            A property is a building or compound you rent out. After that you
+            can add its rooms, flats or houses.
+          </EmptyState>
+        </Paper>
+      </>
+    );
+  }
 
+  const todo = data && tasks(data, payout === null);
   return (
-    <Box
-      sx={{
-        p: { xs: 2, sm: 3 },
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-      }}
-    >
-      {/* Welcome Section */}
-      <Box>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
-          Dashboard
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Welcome back, {user.firstName}
-        </Typography>
-      </Box>
+    <>
+      <PageHeader title={`Hello, ${name}`} />
 
-      {/* Stats Cards */}
-      <Grid container spacing={3}>
-        {!statsData && isLoading ? (
-          // Render skeleton loaders while data is being fetched
-          Array.from(new Array(5)).map((_, index) => (
-            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={index}>
-              <Skeleton
-                variant="rectangular"
-                height={118}
-                sx={{ borderRadius: 2 }}
-              />
-            </Grid>
-          ))
-        ) : statsData ? (
-          statsData.map((stat) => {
-            const IconComponent = stat.icon;
-            return (
-              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={stat.title}>
-                <Card>
-                  <CardContent>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'flex-start',
-                        pb: 1,
-                      }}
-                    >
-                      <Typography
-                        color="text.primary"
-                        sx={{ fontWeight: 'medium' }}
-                      >
-                        {stat.title}
-                      </Typography>
-                      <IconComponent sx={{ color: 'text.secondary' }} />
-                    </Box>
-                    <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-                      {stat.value}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            );
-          })
+      <Section title="Needs your attention">
+        {!todo ? (
+          <Skeleton variant="rounded" height={88} />
+        ) : todo.length === 0 ? (
+          <Paper variant="outlined" sx={{ p: 2.5 }}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+              <CheckCircleIcon color="success" />
+              <Typography>Nothing right now. All is in order.</Typography>
+            </Stack>
+          </Paper>
         ) : (
-          <Grid size={{ xs: 12 }}>
-            <Card>
-              <CardContent>
-                <Typography color="text.secondary">
-                  No data available. Please check back later.
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
+          <Stack spacing={1.5}>
+            {todo.map((t) => (
+              <Card key={t.title}>
+                <CardActionArea
+                  component={Link}
+                  to={t.to}
+                  sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 2 }}
+                >
+                  {t.icon}
+                  <Box sx={{ flexGrow: 1 }}>
+                    <Typography sx={{ fontWeight: 700 }}>{t.title}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {t.detail}
+                    </Typography>
+                  </Box>
+                  <ChevronRightIcon sx={{ color: 'text.secondary' }} />
+                </CardActionArea>
+              </Card>
+            ))}
+          </Stack>
         )}
-      </Grid>
-    </Box>
+      </Section>
+
+      <Section title="Your properties">
+        <Grid container spacing={1.5}>
+          {(
+            [
+              ['Properties', data?.totalComplexes, 'complexes'],
+              ['Units', data?.totalUnits, 'units'],
+              ['Rented', data?.activeTenants, 'units'],
+            ] as const
+          ).map(([label, value, page]) => (
+            <Grid key={label} size={4}>
+              <Card>
+                <CardActionArea
+                  component={Link}
+                  to={`/dashboard/properties/${page}`}
+                  sx={{ p: 2 }}
+                >
+                  <Typography variant="h4" component="p">
+                    {value ?? <Skeleton width={32} />}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {label}
+                  </Typography>
+                </CardActionArea>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      </Section>
+    </>
   );
 }

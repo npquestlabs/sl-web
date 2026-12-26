@@ -1,49 +1,44 @@
-import React from 'react';
-import { Box, Tabs, Tab } from '@mui/material';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Button, Tab, Tabs } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import { Link, Outlet, useLocation } from 'react-router';
+import { PageHeader } from '@repo/ui/components/page-header';
 
-/**
- * A pathless layout route that provides the tabbed navigation for the
- * properties section. It renders "Complexes" and "Units" tabs and an
- * Outlet for the active tab's content.
- */
-export default function PropertiesTabLayout() {
-  const location = useLocation();
+const PROPERTIES = '/dashboard/properties/complexes';
+const UNITS = '/dashboard/properties/units';
 
+/** Properties, and all their units, side by side */
+export default function PropertiesTabs() {
+  const onUnits = useLocation().pathname === UNITS;
   return (
-    <Box sx={{ width: '100%' }}>
-      {/*
-        The Tabs component from Material-UI. We synchronize it with the router's
-        current location. The `value` of the Tabs component is set to the current
-        URL pathname, which ensures the correct tab is highlighted on initial
-        render and on navigation.
-      */}
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={location.pathname}>
-          <Tab
-            label="Complexes"
-            value="/dashboard/properties/complexes"
-            // Use NavLink for routing, allowing for active styles and proper navigation
-            component={NavLink}
-            to="/dashboard/properties/complexes"
-          />
-          <Tab
-            label="Units"
-            value="/dashboard/properties/units"
-            component={NavLink}
-            to="/dashboard/properties/units"
-          />
-        </Tabs>
-      </Box>
-
-      {/*
-        The content panel for the tabs. The <Outlet> will render the
-        component for the currently active child route, either
-        `complexes.tsx` or `units.tsx`.
-      */}
-      <Box sx={{ pt: 3 }}>
-        <Outlet />
-      </Box>
-    </Box>
+    <>
+      <PageHeader
+        title="Properties"
+        action={
+          <Button
+            component={Link}
+            to={`${onUnits ? UNITS : PROPERTIES}/create`}
+            variant="contained"
+            startIcon={<AddIcon />}
+          >
+            {onUnits ? 'Add unit' : 'Add property'}
+          </Button>
+        }
+      />
+      <Tabs
+        component="nav"
+        aria-label="Properties or units"
+        value={onUnits ? UNITS : PROPERTIES}
+        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+      >
+        <Tab
+          label="Properties"
+          value={PROPERTIES}
+          component={Link}
+          to={PROPERTIES}
+        />
+        <Tab label="All units" value={UNITS} component={Link} to={UNITS} />
+      </Tabs>
+      <Outlet />
+    </>
   );
 }

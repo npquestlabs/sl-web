@@ -10,32 +10,22 @@
     "@repo/typescript-config": "*",
     "@turbo/gen": "^2.4.4",
     "@types/node": "^22.13.10",
-    "@types/react": "19.0.10",
-    "@types/react-dom": "19.0.4",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
     "eslint": "^9.22.0",
-    "tailwindcss": "^4.0.14",
     "typescript": "5.8.2"
   },
   "dependencies": {
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "input-otp": "^1.4.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.0.2",
-    "tailwindcss-animate": "^1.0.7",
     "@mui/icons-material": "*",
     "@mui/material": "*",
-    "@mui/utils": "*"
+    "@mui/utils": "*",
+    "@tanstack/react-query": "*",
+    "react-router": "^7.7.1",
+    "sonner": "^2.0.6"
   },
   "exports": {
-    "./postcss.config": "./postcss.config.mjs",
-    "./components/*": "./src/components/*.tsx",
-    "./lib/*": "./src/lib/*.ts",
-    "./styles/*": "./src/styles/*",
-    "./hooks/*": [
-      "./src/hooks/*.ts",
-      "./src/hooks/*.tsx"
-    ]
+    "./components/*": "./src/components/*.tsx"
   }
 }
